@@ -907,6 +907,8 @@ async function refreshExport() {
   if ($('#mirror').checked) res.issues = res.issues.filter(i => !/tick \"Mirror\"/.test(i.text));
   state.extraIssues = res.issues.filter(i => i.flatten || /live text|pasted-in picture|has a gradient/.test(i.text));
   if (res.issues.some(i => i.level === 'warn')) res.issues = res.issues.filter(i => i.level !== 'ok');
+  // Basic mode has no method picker: don't name one in the all-clear
+  if (isBasic()) for (const i of res.issues) if (i.level === 'ok') i.text = i.text.replace(/ for [^.]+? at /, ' at ');
   // built as text, never HTML: font names and other values come from imported files
   const checks = $('#checks'); checks.innerHTML = '';
   for (const i of res.issues) {
@@ -1011,6 +1013,15 @@ async function downloadPack() {
   finally { btn.disabled = false; btn.textContent = 'Download everything (zip)'; }
 }
 $('#packBtn').addEventListener('click', () => downloadPack());
+// Basic mode's one button: the full-colour vector PDF, named after the client
+$('#basicPdf').addEventListener('click', async () => {
+  const btn = $('#basicPdf'); btn.disabled = true;
+  try {
+    const method = $('#method').value, f = await makeFile('pdf', method);
+    await download(f.name.replace(`_${method}`, '').replace(/_v1(?=\.pdf$)/, ''), f.blob, 'application/pdf');
+  } catch (e) { console.error(e); toast('The PDF failed: ' + e.message, 6000); }
+  finally { btn.disabled = false; }
+});
 $('#proofBtn').addEventListener('click', () => doExport('proof', $('#method').value).catch(e => { console.error(e); toast('The proof failed: ' + e.message, 6000); }));
 
 // ---------------------------------------------------------------- presets

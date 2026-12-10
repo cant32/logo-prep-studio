@@ -178,22 +178,25 @@
       <h2 class="av-label"><span class="n">05</span><span class="lbl">Print-ready export</span></h2>
       <div class="body">
         <div class="field two">
-          <div><label for="method">Print method</label><select id="method"></select></div>
+          <div class="adv"><label for="method">Print method</label><select id="method"></select></div>
           <div><label for="widthMm">Print width (mm)</label><input type="number" id="widthMm" value="250" min="5" max="3000"></div>
         </div>
         <p class="stk-note" id="sizeInfo"></p>
-        <label class="check" id="mirrorRow"><input type="checkbox" id="mirror"> Mirror (for heat-transfer vinyl)</label>
+        <label class="check adv" id="mirrorRow"><input type="checkbox" id="mirror"> Mirror (for heat-transfer vinyl)</label>
         <div class="checks" id="checks"></div>
         <img id="checkPreview" class="checkpreview" alt="Print check preview" hidden>
         <div class="field two jobrow">
-          <div><label for="jobName">Client / job</label><input type="text" id="jobName" placeholder="e.g. Harbour Coffee" autocomplete="off"></div>
-          <div><label for="jobVer">Version</label><input type="text" id="jobVer" value="v1" autocomplete="off"></div>
+          <div><label for="jobName"><span class="adv">Client / job</span><span class="basic-only">Client name (optional)</span></label><input type="text" id="jobName" placeholder="e.g. Harbour Coffee" autocomplete="off"></div>
+          <div class="adv"><label for="jobVer">Version</label><input type="text" id="jobVer" value="v1" autocomplete="off"></div>
         </div>
-        <div class="packrow">
+        <div class="packrow adv">
           <button class="stk-btn primary small" id="packBtn" type="button">Download everything (zip)</button>
           <button class="stk-btn ghost small" id="proofBtn" type="button">Proof sheet (PDF)</button>
         </div>
-        <p class="stk-note basic-only">Download everything gives you every file the printer needs for this method, plus a proof sheet to send the client. Switch to Advanced for single files.</p>
+        <div class="basic-only">
+          <button class="stk-btn primary" id="basicPdf" type="button">Download PDF</button>
+          <p class="stk-note">The logo in full colour, at the print width above, as vector artwork. This is the file for the printer.</p>
+        </div>
         <div class="exports adv" id="exports"></div>
       </div>
     </section>

@@ -204,7 +204,11 @@ export function removeHoles(labels, w, h, bg) {
     }
     if (!around.size) continue;
     const outer = info[[...around].sort((a, b) => b[1] - a[1])[0][0]];
-    if (box(c) >= box(outer) * 0.02) for (const i of c.pixels) out[i] = 255;
+    // a hole if it's a fair part of the shape around it (a letter's middle),
+    // or if that shape is line art rather than a solid badge (the gaps in a
+    // white outline drawing on a coloured background)
+    const lineArt = outer.n / box(outer) < 0.55;   // a solid badge is ~0.65+
+    if (box(c) >= box(outer) * 0.02 || lineArt) for (const i of c.pixels) out[i] = 255;
   }
   return out;
 }

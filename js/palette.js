@@ -102,9 +102,13 @@ export function findPalette(imageData, { count = 0, mergeDistance = 42, minShare
     // anti-aliased edge where they meet, not an ink of its own.
     const total = pts.length;
     clusters.sort((a, b) => b.w - a.w);
+    // ...unless it fills solid areas of its own: orange between red and
+    // yellow stripes is an ink, the 1-2 px edge between them is not.
+    const solid = solidity(imageData, clusters.map(c => c.c));
     clusters = clusters.filter((m, idx) => {
       if (m.w / total < minShare) return false;
       if (m.w / total > 0.15) return true;
+      if (solid[idx] > 0.45) return true;
       for (let i = 0; i < clusters.length; i++) for (let j = i + 1; j < clusters.length; j++) {
         if (i === idx || j === idx) continue;
         const a = clusters[i], b = clusters[j];
@@ -115,6 +119,28 @@ export function findPalette(imageData, { count = 0, mergeDistance = 42, minShare
     });
   }
   return clusters.sort((a, b) => b.w - a.w).map(c => c.c.map(Math.round));
+}
+
+// For each colour: the share of its pixels whose neighbours 3 px away (all
+// four directions) are the same colour. Real inks fill areas (high); the
+// anti-aliased edge between two inks is a thin line (low).
+function solidity(imageData, cents) {
+  const { width: w, height: h, data: d } = imageData, R = 3;
+  const near = i => {
+    if (d[i * 4 + 3] <= 127) return -1;
+    let bi = 0, bd = Infinity;
+    for (let k = 0; k < cents.length; k++) { const c = cents[k], dd = dist2(d[i * 4], d[i * 4 + 1], d[i * 4 + 2], c[0], c[1], c[2]); if (dd < bd) { bd = dd; bi = k; } }
+    return bi;
+  };
+  const seen = new Float64Array(cents.length), solid = new Float64Array(cents.length);
+  const step = Math.max(1, Math.round(Math.sqrt(w * h / 30000)));
+  for (let y = R; y < h - R; y += step) for (let x = R; x < w - R; x += step) {
+    const i = y * w + x, k = near(i);
+    if (k < 0) continue;
+    seen[k]++;
+    if (near(i - R) === k && near(i + R) === k && near(i - R * w) === k && near(i + R * w) === k) solid[k]++;
+  }
+  return [...seen].map((n, k) => n ? solid[k] / n : 0);
 }
 
 // Snap every pixel to its nearest palette colour, then tidy stray pixels with

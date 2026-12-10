@@ -220,6 +220,15 @@
     <div class="canvasHost checker" id="canvasHost">
       <canvas id="canvas"></canvas>
       <img id="compareImg" alt="" hidden>
+      <div class="busy" id="busy" role="status" aria-live="polite" hidden>
+        <div class="busycard">
+          <span class="spinner" aria-hidden="true"></span>
+          <strong>Working on your logo…</strong>
+          <span id="busyText"></span>
+          <div class="bar"><i id="busyBar"></i></div>
+          <small>Small or blurry pictures take a little longer.</small>
+        </div>
+      </div>
       <div class="empty" id="empty">
         <p class="av-kicker">Stacked Merch</p>
         <h1 class="av-headline">Print-ready logos, <em>fast.</em></h1>

@@ -40,6 +40,10 @@ document.querySelectorAll('.step h2').forEach(h => h.addEventListener('click', (
 function progress(pct, text) {
   $('#progress').hidden = pct == null;
   if (pct != null) { $('#bar').style.width = pct + '%'; $('#progressText').textContent = text || ''; }
+  // the same progress, big, in the middle of the canvas, so it's obvious something is happening
+  const working = pct != null && pct < 100;
+  $('#busy').hidden = !working;
+  if (working) { $('#busyBar').style.width = Math.max(3, pct) + '%'; $('#busyText').textContent = text || ''; }
 }
 
 // ---------------------------------------------------------------- mode

@@ -35,7 +35,7 @@
       <h2 class="av-label"><span class="n">01</span><span class="lbl">Load logo</span></h2>
       <div class="body">
         <label class="drop" id="drop">
-          <input type="file" id="file" accept="image/png,image/jpeg,image/webp,image/gif,image/bmp,image/svg+xml,.svg,.svgz,application/pdf,.pdf,.ai,.eps,.zip" hidden>
+          <input type="file" id="file" accept="image/png,image/jpeg,image/webp,image/avif,.avif,image/gif,image/bmp,image/svg+xml,.svg,.svgz,application/pdf,.pdf,.ai,.eps,.zip" hidden>
           <strong>Drop a logo here</strong>
           <span>or click to choose · or paste (Ctrl+V)</span>
           <small>Best: PDF, AI or EPS from the client. Pictures (PNG, JPG) must be at least 300 px.</small>
@@ -117,7 +117,7 @@
       <div class="body">
         <p class="stk-note">Click a swatch, or type an exact hex code, to change a colour. Untick to knock it out (the garment shows through).</p>
         <div class="livetext" id="gradientNote" role="status" hidden>
-          <p class="stk-note"><b>This logo has a gradient.</b> It has been flattened into <span id="gradientInks">solid inks</span>, which is right for screen print, pad print, embroidery, vinyl and laser. For digital methods that can print the gradient (DTG, DTF, sublimation, doming), choose that method in Export and download the <b>Gradient PNG</b>: the original artwork upscaled, with the gradient kept.</p>
+          <p class="stk-note"><b>This logo has a gradient.</b> It has been flattened into <span id="gradientInks">solid inks</span>, which is right for screen print, pad print, embroidery, vinyl and laser. <span class="adv">For digital methods that can print the gradient (DTG, DTF, sublimation, doming), choose that method in Export and download the <b>Gradient PNG</b>: the original artwork upscaled, with the gradient kept.</span><span class="basic-only">For a digital print job (DTF / DTG) that keeps the gradient, use <b>Download gradient PNG</b> in Export.</span></p>
           <div class="field gradsteps adv">
             <label for="gradSteps">Gradient colours</label>
             <select id="gradSteps">
@@ -207,6 +207,7 @@
         </div>
         <div class="basic-only">
           <button class="stk-btn primary" id="basicPdf" type="button">Download PDF</button>
+          <button class="stk-btn ghost" id="basicGradPng" type="button" hidden>Download gradient PNG (for DTF / DTG)</button>
           <p class="stk-note">The logo in full colour, at the print width above, as vector artwork. This is the file for the printer.</p>
         </div>
         <div class="exports adv" id="exports"></div>

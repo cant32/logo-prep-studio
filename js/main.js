@@ -262,6 +262,7 @@ function vectorCheck(kind, text) {
 async function useVector(svg, label, info) {
   counted(label);
   $('#gradientNote').hidden = true;
+  $('#basicGradPng').hidden = true;
   state.gradientArt = null;
   state.original = null;
   $('#cropBtn').hidden = false;   // crop works on vector too: drag a box on the canvas
@@ -545,6 +546,7 @@ async function run() {
       geoNote = ` Geometry cleaned: ${g.stats.before} → ${g.stats.after} anchor points${g.stats.ellipses ? `, ${g.stats.ellipses} exact circle${g.stats.ellipses > 1 ? 's' : ''}/oval${g.stats.ellipses > 1 ? 's' : ''}` : ''}.`;
     }
     $('#gradientNote').hidden = !result.gradient;
+    $('#basicGradPng').hidden = !result.gradient;
     state.gradientArt = result.gradient ? gradientArtwork(img, result.keep, result.background) : null;
     $('#gradientInks').textContent = result.layers.length === 1 ? 'one solid ink' : `${result.layers.length} solid inks`;
     $('#empty').hidden = true;
@@ -1026,6 +1028,16 @@ async function downloadPack() {
   finally { btn.disabled = false; btn.textContent = 'Download everything (zip)'; }
 }
 $('#packBtn').addEventListener('click', () => downloadPack());
+// Basic: a gradient logo also gets the gradient PNG (digital print keeps it)
+$('#basicGradPng').addEventListener('click', async () => {
+  const btn = $('#basicGradPng'); btn.disabled = true;
+  try {
+    const f = await makeFile('png-gradient', 'dtf');
+    await download(f.name.replace('_dtf', '').replace(/_v1(?=_gradient\.png$)/, ''), f.blob, 'image/png');
+    if (f.note) toast(f.note, 4000);
+  } catch (e) { console.error(e); toast('The PNG failed: ' + e.message, 6000); }
+  finally { btn.disabled = false; }
+});
 // Basic mode's one button: the full-colour vector PDF, named after the client
 $('#basicPdf').addEventListener('click', async () => {
   const btn = $('#basicPdf'); btn.disabled = true;

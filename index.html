@@ -132,6 +132,18 @@
           </div>
           <p class="stk-note adv">How many solid colours the gradient is split into. Only the gradient part changes; flat text keeps its ink. More colours look smoother but cost more screens.</p>
         </div>
+        <div class="field basic-only colourchoice">
+          <label for="basicInks">Number of colours</label>
+          <div class="row">
+            <select id="basicInks" aria-label="Number of colours">
+              <option value="0">Auto</option>
+              <option value="1">1 colour</option><option value="2">2 colours</option><option value="3">3 colours</option>
+              <option value="4">4 colours</option><option value="5">5 colours</option><option value="6">6 colours</option>
+            </select>
+            <button class="stk-btn ghost small" id="basicBW" type="button">Black &amp; white</button>
+          </div>
+          <p class="stk-note" id="basicInksNote" hidden>This is a PDF, AI or EPS file, so it keeps its own colours. Black &amp; white still works.</p>
+        </div>
         <ul class="inks" id="inkList"></ul>
         <div class="row adv">
           <button class="stk-btn ghost small" id="oneColour">Make one colour</button>

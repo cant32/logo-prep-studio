@@ -397,6 +397,20 @@ export class Editor {
     this.commit();
   }
 
+  // Every shown ink to one colour, as one undo step.
+  recolorAll(to) {
+    to = normColor(to);
+    if (!to) return;
+    const shown = new Set(this.inks().filter(i => !i.hidden).map(i => i.color));
+    for (const o of this.leaves()) {
+      if (shown.has(normColor(o.fill))) o.set('fill', to);
+      if (shown.has(normColor(o.stroke))) o.set('stroke', to);
+      if (o.isText) o.textProps.color = normColor(o.fill);
+    }
+    this.canvas.requestRenderAll();
+    this.commit();
+  }
+
   // Hiding an ink knocks it out: the garment shows through.
   setInkHidden(color, hidden) {
     for (const o of this.leaves()) if (normColor(o.fill) === color || (!o.fill && normColor(o.stroke) === color)) o.visible = !hidden;

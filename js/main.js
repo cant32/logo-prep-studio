@@ -612,6 +612,10 @@ function gradientArtwork(img, keep, background) {
 
 function afterLogo() {
   for (const id of ['#step-colours', '#step-text', '#step-export']) openStep(id);
+  // Basic's colour count re-traces pictures; vector files keep their colours
+  const traced = !!state.original;
+  $('#basicInks').disabled = !traced; $('#basicInksNote').hidden = traced;
+  $('#basicInks').value = traced && [...$('#basicInks').options].some(o => o.value === $('#inks').value) ? $('#inks').value : '0';
   $('#step-enhance').setAttribute('data-done', '');
   renderInks();
   refreshExportSoon();
@@ -691,9 +695,18 @@ $('#outlineText').addEventListener('click', async () => {
   finally { btn.disabled = false; }
 });
 
+// Basic: number of colours (re-traces the picture) and black & white
+$('#basicInks').addEventListener('change', e => {
+  if (!state.original) return;
+  $('#inks').value = e.target.value;
+  run();
+});
+$('#basicBW').addEventListener('click', () => {
+  editor.recolorAll('#000000');
+  toast('Logo set to black. Use Undo to go back to the colours.');
+});
 $('#oneColour').addEventListener('click', () => {
-  const to = normColor($('#oneColourPick').value);
-  for (const ink of editor.inks()) if (!ink.hidden) editor.recolor(ink.color, to);
+  editor.recolorAll($('#oneColourPick').value);
   toast('Logo set to one colour. Use Undo to go back.');
 });
 function setTool(tool) {

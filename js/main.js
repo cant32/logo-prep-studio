@@ -42,6 +42,24 @@ function progress(pct, text) {
   if (pct != null) { $('#bar').style.width = pct + '%'; $('#progressText').textContent = text || ''; }
 }
 
+// ---------------------------------------------------------------- mode
+// Basic (default) keeps only what a sales rep needs; Advanced shows every
+// control. Remembered per computer.
+const isBasic = () => document.body.classList.contains('basic');
+function setMode(mode) {
+  document.body.classList.toggle('basic', mode !== 'advanced');
+  document.querySelectorAll('.modeswitch button').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === mode));
+  // number the visible steps 01, 02, 03…
+  let n = 0;
+  document.querySelectorAll('.step').forEach(st => { if (getComputedStyle(st).display !== 'none') st.querySelector('.n').textContent = String(++n).padStart(2, '0'); });
+  try { localStorage.setItem('lps-mode', mode); } catch { /* private window */ }
+  try { if (editor.logo) refreshExportSoon(); } catch { /* first run: the editor isn't set up yet */ }
+}
+document.querySelectorAll('.modeswitch button').forEach(b => b.addEventListener('click', () => setMode(b.dataset.mode)));
+let savedMode = 'basic';
+try { savedMode = localStorage.getItem('lps-mode') || 'basic'; } catch { /* private window */ }
+setMode(savedMode);
+
 // ---------------------------------------------------------------- editor
 
 const editor = new Editor($('#canvas'), $('#canvasHost'), {
@@ -190,7 +208,22 @@ function counted(label) {
 }
 
 // Start the enhance + trace pipeline on a raster image.
+// Pictures smaller than this (longest side) are too small to make a print
+// logo from. Basic mode refuses them; Advanced warns and carries on.
+const MIN_LOGO = 300;
+
 function useImage(id, label, note = '') {
+  const longest = Math.max(id.width, id.height);
+  if (longest < MIN_LOGO) {
+    const msg = `This picture is too small: ${id.width} × ${id.height} px. The smallest we can use is ${MIN_LOGO} px on its longest side. Ask the client for a bigger file, or better a PDF, AI or EPS, or try "Find it on their website".`;
+    if (isBasic()) {
+      vectorCheck('warn', msg);
+      toast('Logo too small to use. See the note under Load logo.', 6000);
+      $('#source').hidden = true;
+      return;
+    }
+    toast(msg + ' (Advanced mode: carrying on anyway.)', 8000);
+  }
   counted(label);
   state.pdfSource = null;   // set again by the PDF page path, which can re-draw crops sharp
   $('#gradSteps').value = '0';   // a new logo starts with its gradient as traced
